@@ -605,7 +605,9 @@ function qrPage(){
     box.appendChild(el('p','pubnote',url))})()}
 
 
-function route(){var h=location.hash.slice(1);if(h==='qr'){qrPage();return}cur='mix';render()}
+/* #reset: 이 기기의 테스트 기록을 지우고 첫 화면으로 가요. 행사 전에 빼세요. */
+function resetLocal(){try{for(var i=localStorage.length-1;i>=0;i--){var key=localStorage.key(i);if(key&&key.indexOf('ny4-')===0)localStorage.removeItem(key)}}catch(e){}mem={};document.body.style.removeProperty('--bg1');history.replaceState(null,'',location.pathname+location.search)}
+function route(){var h=location.hash.slice(1);if(h==='qr'){qrPage();return}var rs=h==='reset';if(rs)resetLocal();cur='mix';render();if(rs){var m=el('p','sub','이 기기의 테스트 기록을 지웠어요');m.style.cssText='text-align:center;color:#8fd3e6;margin:12px 0';S.insertBefore(m,S.firstChild)}}
 addEventListener('hashchange',route);Promise.all(EMB.concat([WINE]).map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(function(){if(MAIN.complete)route();else MAIN.onload=route});
 
 if(document.fonts&&document.fonts.load)Promise.all([400,600,800].map(function(w){return document.fonts.load(w+" 20px SUIT")})).then(function(){render()},function(){});
