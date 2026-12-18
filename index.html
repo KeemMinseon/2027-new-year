@@ -10,7 +10,7 @@ html{background:#05090b}
 body{font-family:SUIT,'Apple SD Gothic Neo',sans-serif;color:var(--t);background:radial-gradient(120% 55% at 50% 108%,#3c6470 0%,#12262d 38%,transparent 72%) fixed,#05090b;word-break:keep-all;min-height:100vh}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><style>.list.wall h2.sp{margin-top:30px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #2c4a52;color:#dbe9ec;display:inline-flex;gap:7px;align-items:center}.chip em{font-style:normal;color:#8fd3e6;font-size:12px}.chip.zero{opacity:.38;border-style:dashed}
+</style><style>.btn.sending{cursor:default;opacity:.85}form .btn.sending::after,[data-k=mix] form .btn.sending::after{content:'';display:inline-block!important;position:static;width:13px;height:13px;margin-left:8px;vertical-align:-2px;border:2px solid rgba(10,18,21,.25);border-top-color:#0a1215;border-radius:50%;animation:btnspin .8s linear infinite!important}@keyframes btnspin{to{transform:rotate(360deg)}}</style><style>.list.wall h2.sp{margin-top:30px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid #2c4a52;color:#dbe9ec;display:inline-flex;gap:7px;align-items:center}.chip em{font-style:normal;color:#8fd3e6;font-size:12px}.chip.zero{opacity:.38;border-style:dashed}
 .list .row{display:flex;gap:14px;align-items:center}.mcb{all:unset;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}.mcb:focus-visible{outline:2px solid #8fd3e6;outline-offset:3px;border-radius:8px}
 .mc{display:block;width:44px;height:66px;border-radius:7px;position:relative;background:linear-gradient(135deg,#e9edf2,#878e98 20%,#15171c 38%,#c9cfd8 56%,#f7f9fb 66%,#4a5059 82%,#0b0c0f);box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .mc:before{content:"";position:absolute;left:4px;right:4px;top:4px;height:34px;border-radius:4px;background:radial-gradient(ellipse at 50% 55%,#05080c 0,var(--c2) 70%,var(--c1) 100%)}
@@ -254,12 +254,12 @@ function form(k){
   f.onsubmit=function(e){e.preventDefault();
     var n=f.querySelector('.in').value.trim(),t=f.querySelector('textarea').value.trim(),er=f.querySelector('.err'),bt=f.querySelector('.btn');
     if(!n||!t){er.textContent='이름과 인사를 적어주세요';return}
-    if(bt.disabled)return;bt.disabled=true;er.textContent='';
+    if(bt.disabled)return;bt.disabled=true;bt.classList.add('sending');bt.textContent='보내는 중';er.textContent='';
     var fi=Math.floor(Math.random()*8),vv=[0,1,2,3].map(function(){return 62+Math.floor(Math.random()*38)});
     API.submit({name:n,text:t,f:fi,v:vv},function(res){
       var s=load(k);s.n=res.no;s.rows.unshift({name:n,text:t,pub:true,me:1,f:fi,v:vv,win:!!res.win,no:res.no});
       s.t={no:res.no,f:fi,v:vv,win:!!res.win,open:false,name:n};save(k);fresh=true;render();fresh=false;scrollTo(0,0)},
-    function(){bt.disabled=false;er.textContent='전송이 잘 안 됐어요. 잠시 후 다시 눌러 주세요'})};
+    function(){bt.disabled=false;bt.classList.remove('sending');bt.textContent='인사 남기기';er.textContent='전송이 잘 안 됐어요. 잠시 후 다시 눌러 주세요'})};
   return f}
 function ticket(k){
   var v=V[k],s=load(k),t=s.t,x=(t.win||force)?BAP:F[t.f];
@@ -608,6 +608,8 @@ function qrPage(){
 /* #reset: 이 기기의 테스트 기록을 지우고 첫 화면으로 가요. 행사 전에 빼세요. */
 function resetLocal(){try{for(var i=localStorage.length-1;i>=0;i--){var key=localStorage.key(i);if(key&&key.indexOf('ny4-')===0)localStorage.removeItem(key)}}catch(e){}mem={};document.body.style.removeProperty('--bg1');history.replaceState(null,'',location.pathname+location.search)}
 function route(){var h=location.hash.slice(1);if(h==='qr'){qrPage();return}var rs=h==='reset';if(rs)resetLocal();cur='mix';render();if(rs){var m=el('p','sub','이 기기의 테스트 기록을 지웠어요');m.style.cssText='text-align:center;color:#8fd3e6;margin:12px 0';S.insertBefore(m,S.firstChild)}}
+/* 서버(Apps Script)는 한동안 안 쓰면 첫 응답이 느려요. 글 쓰는 동안 미리 깨워 둬요. */
+if(API_URL&&!load('mix').t)fetch(API_URL).catch(function(){});
 addEventListener('hashchange',route);Promise.all(EMB.concat([WINE]).map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(function(){if(MAIN.complete)route();else MAIN.onload=route});
 
 if(document.fonts&&document.fonts.load)Promise.all([400,600,800].map(function(w){return document.fonts.load(w+" 20px SUIT")})).then(function(){render()},function(){});
