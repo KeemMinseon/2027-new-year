@@ -233,7 +233,7 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 /* ===== 서버 연결 =====
    API_URL 에 Google Apps Script 웹 앱 주소(…/exec)를 넣으면 서버 모드(당첨 7·17·27번째, 최대 3명)로 동작해요.
    비워 두면 이 기기에서만 도는 미리보기 모드예요. */
-var API_URL='';
+var API_URL='https://script.google.com/macros/s/AKfycbxnwm_xZCn7ly_rjx8H0aWgxO3hjBey9_UG9lbGVwUYUOvjXPFMdY6vxAdPjhPUfcilRw/exec';
 var API={
   submit:function(p,ok,fail){
     if(!API_URL){var n=(load('mix').n||0)+1;ok({no:n,win:[7,17,27].indexOf(n)>=0});return}
